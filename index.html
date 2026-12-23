@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Eduardo &amp; Imma</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background: #f5efe6;
+      font-family: Georgia, "Times New Roman", serif;
+      overflow-x: hidden;
+    }
+
+    /* Il tuo progetto Canva resta intatto qui sotto */
+    .canva-page {
+      width: 100%;
+      min-height: 100vh;
+    }
+
+    /* Overlay della busta iniziale */
+    .envelope-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #efe7da;
+      perspective: 1400px;
+      cursor: pointer;
+      transition: opacity 0.75s ease, visibility 0.75s ease;
+    }
+
+    .envelope-overlay.opened {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .envelope-scene {
+      position: relative;
+      width: min(92vw, 440px);
+      height: min(86vh, 680px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .envelope-overlay.opened .envelope-scene {
+      transform: scale(1.06) translateY(-24px);
+    }
+
+    /* Corpo busta color panna */
+    .envelope-body {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(165deg, #fbf8f2 0%, #f3eadb 100%);
+      border-radius: 18px;
+      box-shadow:
+        0 24px 60px rgba(62, 46, 28, 0.16),
+        inset 0 0 0 1px rgba(188, 162, 122, 0.35);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Lembi decorativi della busta */
+    .flap-left,
+    .flap-right {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 55%;
+      background: linear-gradient(180deg, #f7efe2 0%, #eadec9 100%);
+      box-shadow: 0 4px 20px rgba(70, 50, 28, 0.08);
+      transition: transform 0.95s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 2;
+    }
+
+    .flap-left {
+      left: 0;
+      clip-path: polygon(0 0, 100% 50%, 0 100%);
+      transform-origin: left center;
+    }
+
+    .flap-right {
+      right: 0;
+      clip-path: polygon(100% 0, 0 50%, 100% 100%);
+      transform-origin: right center;
+    }
+
+    .flap-top {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 52%;
+      background: linear-gradient(180deg, #fdfaf4 0%, #efe4d2 100%);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      transform-origin: top center;
+      transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 8px 20px rgba(70, 50, 28, 0.08);
+      z-index: 3;
+    }
+
+    .envelope-overlay.opened .flap-top {
+      transform: rotateX(165deg);
+    }
+
+    .envelope-overlay.opened .flap-left {
+      transform: rotateY(-110deg);
+    }
+
+    .envelope-overlay.opened .flap-right {
+      transform: rotateY(110deg);
+    }
+
+    /* Sigillo dorato centrale e scritta */
+    .seal-box {
+      position: relative;
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      text-align: center;
+      transition: transform 0.5s ease, opacity 0.45s ease;
+    }
+
+    .envelope-overlay.opened .seal-box {
+      opacity: 0;
+      transform: scale(0.85);
+    }
+
+    .wax-seal {
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #e7c675, #b98b32 72%, #8e661b 100%);
+      box-shadow:
+        0 10px 24px rgba(122, 88, 24, 0.32),
+        inset 0 2px 5px rgba(255, 244, 204, 0.65),
+        inset 0 -3px 6px rgba(78, 52, 9, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff9e8;
+      font-size: 1.45rem;
+      letter-spacing: 0.06em;
+      border: 2px solid rgba(248, 224, 162, 0.65);
+    }
+
+    .tap-label {
+      padding: 10px 20px;
+      border-radius: 999px;
+      background: rgba(255, 252, 247, 0.92);
+      color: #5d472e;
+      font-size: 0.82rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      box-shadow: 0 8px 22px rgba(68, 49, 28, 0.12);
+      border: 1px solid rgba(185, 139, 50, 0.25);
+      animation: gentlePulse 2.2s infinite ease-in-out;
+    }
+
+    @keyframes gentlePulse {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-2px) scale(1.03); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Schermata iniziale con busta interattiva -->
+  <div class="envelope-overlay" id="envelopeOverlay" role="button" tabindex="0" aria-label="Tocca per aprire l'invito">
+    <div class="envelope-scene">
+      <div class="envelope-body">
+        <div class="flap-left"></div>
+        <div class="flap-right"></div>
+        <div class="flap-top"></div>
+
+        <div class="seal-box">
+          <div class="wax-seal">E &amp; I</div>
+          <div class="tap-label">Tocca per aprire</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Il tuo codice Canva originale, lasciato invariato -->
+  <main class="canva-page">
+    <div style="position: relative; width: 100%; height: 0; padding-top: 800.0000%;
+     padding-bottom: 0; box-shadow: 0 2px 8px 0 rgba(63,69,81,0.16); margin-top: 1.6em; margin-bottom: 0.9em; overflow: hidden;
+     border-radius: 8px; will-change: transform;">
+      <iframe loading="lazy" style="position: absolute; width: 100%; height: 100%; top: 0; left: 0; border: none; padding: 0;margin: 0;"
+        src="https://www.canva.com/design/DAHeGTeadG0/WLjz6Zglmxc6cSXQeaP1sg/view?embed" allowfullscreen="allowfullscreen" allow="fullscreen">
+      </iframe>
+    </div>
+    <a href="https:&#x2F;&#x2F;www.canva.com&#x2F;design&#x2F;DAHeGTeadG0&#x2F;WLjz6Zglmxc6cSXQeaP1sg&#x2F;view?utm_content=DAHeGTeadG0&amp;utm_campaign=designshare&amp;utm_medium=embeds&amp;utm_source=link" target="_blank" rel="noopener">Eduardo Imma</a> di danilovic-3
+  </main>
+
+  <script>
+    const overlay = document.getElementById("envelopeOverlay");
+
+    function revealInvitation() {
+      overlay.classList.add("opened");
+    }
+
+    overlay.addEventListener("click", revealInvitation);
+    overlay.addEventListener("keydown", function (event) {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        revealInvitation();
+      }
+    });
+  </script>
+</body>
+</html>
