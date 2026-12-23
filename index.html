@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Eduardo &amp; Imma</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background: #eae2d5;
+      font-family: "Cinzel", Georgia, "Times New Roman", serif;
+      overflow-x: hidden;
+    }
+
+    /* Invito Canva originale (lasciato intatto) */
+    .canva-page {
+      width: 100%;
+      min-height: 100vh;
+      opacity: 0;
+      transform: scale(0.96);
+      filter: blur(5px);
+      transition:
+        opacity 1.2s cubic-bezier(0.25, 1, 0.5, 1),
+        transform 1.25s cubic-bezier(0.25, 1, 0.5, 1),
+        filter 1s cubic-bezier(0.25, 1, 0.5, 1);
+    }
+
+    body.envelope-revealed .canva-page {
+      opacity: 1;
+      transform: scale(1);
+      filter: blur(0);
+    }
+
+    /* Schermata della busta */
+    .envelope-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at center, #f5efe4 0%, #d4c4ad 100%);
+      perspective: 1800px;
+      cursor: pointer;
+      transition: opacity 0.9s cubic-bezier(0.25, 1, 0.5, 1), visibility 0.9s ease;
+    }
+
+    .envelope-overlay.opened {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    /* Struttura della busta */
+    .envelope-stage {
+      position: relative;
+      width: min(92vw, 420px);
+      aspect-ratio: 3 / 4;
+      max-height: 88vh;
+      transform-style: preserve-3d;
+      filter: drop-shadow(0 26px 45px rgba(50, 35, 18, 0.25));
+      transition: transform 1.2s cubic-bezier(0.25, 1, 0.5, 1);
+    }
+
+    .envelope-overlay.opening .envelope-stage {
+      transform: translateY(20px) scale(1.05);
+    }
+
+    .envelope-base {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #dfd2be;
+      transform-style: preserve-3d;
+    }
+
+    /* Corpo della busta */
+    .envelope-body-img {
+      position: absolute;
+      inset: 0;
+      background: url("busta.jpg") center / cover no-repeat;
+      z-index: 2;
+    }
+
+    /* Interno della busta che si intravede all'apertura */
+    .envelope-interior {
+      position: absolute;
+      left: 4%;
+      right: 4%;
+      top: 8%;
+      bottom: 6%;
+      background: linear-gradient(180deg, #fffcf6 0%, #f4eae0 100%);
+      border-radius: 4px;
+      box-shadow: inset 0 0 25px rgba(45, 30, 15, 0.15), 0 5px 15px rgba(0,0,0,0.08);
+      z-index: 3;
+      opacity: 0;
+      transform: translateY(12%) translateZ(-2px);
+      transition: opacity 0.6s ease 0.15s, transform 1s cubic-bezier(0.25, 1, 0.5, 1) 0.1s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding-top: 22%;
+    }
+
+    .inner-card-hint {
+      font-size: 1rem;
+      letter-spacing: 0.18em;
+      color: #705436;
+      text-transform: uppercase;
+      opacity: 0.85;
+    }
+
+    .inner-card-divider {
+      width: 40px;
+      height: 1px;
+      background: #c5a76e;
+      margin-top: 12px;
+    }
+
+    .envelope-overlay.opening .envelope-interior {
+      opacity: 0.95;
+      transform: translateY(-20%) translateZ(2px);
+    }
+
+    /* Lembo superiore 3D */
+    .top-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 52%;
+      transform-origin: top center;
+      transform-style: preserve-3d;
+      z-index: 5;
+      transition: transform 1.1s cubic-bezier(0.25, 0.85, 0.25, 1);
+      pointer-events: none;
+    }
+
+    .flap-front {
+      position: absolute;
+      inset: 0;
+      background: url("busta.jpg") center top / 100% 192.3% no-repeat;
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      backface-visibility: hidden;
+      filter: drop-shadow(0 4px 8px rgba(40, 25, 10, 0.16));
+    }
+
+    .flap-back {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, #e6d8c3 0%, #cbb79a 100%);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      transform: rotateX(180deg);
+      backface-visibility: hidden;
+      box-shadow: inset 0 -12px 25px rgba(55, 35, 15, 0.15);
+    }
+
+    /* Ombra del lembo */
+    .flap-shadow {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 52%;
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      background: linear-gradient(180deg, rgba(35, 22, 10, 0.45) 0%, rgba(35, 22, 10, 0) 90%);
+      opacity: 0;
+      z-index: 4;
+      pointer-events: none;
+      transition: opacity 0.8s ease;
+    }
+
+    /* Animazione di apertura */
+    .envelope-overlay.opening .top-flap {
+      transform: rotateX(-165deg);
+    }
+
+    .envelope-overlay.opening .flap-shadow {
+      opacity: 1;
+    }
+
+    /* Testo sotto il sigillo */
+    .tap-label {
+      position: absolute;
+      left: 50%;
+      top: 72%;
+      transform: translateX(-50%);
+      z-index: 6;
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: #634b31;
+      text-shadow: 0 1px 2px rgba(255, 252, 245, 0.65);
+      white-space: nowrap;
+      transition: opacity 0.45s ease, transform 0.5s ease;
+      animation: pulseText 2.6s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes pulseText {
+      0%, 100% {
+        opacity: 0.8;
+        transform: translateX(-50%) scale(1);
+      }
+      50% {
+        opacity: 1;
+        transform: translateX(-50%) scale(1.025);
+      }
+    }
+
+    .envelope-overlay.opening .tap-label {
+      opacity: 0;
+      transform: translateX(-50%) translateY(10px);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="envelope-overlay" id="envelopeOverlay" role="button" tabindex="0" aria-label="Tocca per aprire l'invito">
+    <div class="envelope-stage">
+      <div class="envelope-base">
+        <div class="envelope-body-img"></div>
+
+        <!-- L'invito che si intravede all'apertura -->
+        <div class="envelope-interior">
+          <div class="inner-card-hint">Eduardo &amp; Imma</div>
+          <div class="inner-card-divider"></div>
+        </div>
+
+        <div class="flap-shadow"></div>
+
+        <!-- Lembo superiore 3D -->
+        <div class="top-flap">
+          <div class="flap-front"></div>
+          <div class="flap-back"></div>
+        </div>
+
+        <!-- Scritta discreta sotto il sigillo -->
+        <div class="tap-label">Tocca per aprire</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Il tuo codice Canva originale -->
+  <main class="canva-page">
+    <div style="position: relative; width: 100%; height: 0; padding-top: 800.0000%;
+     padding-bottom: 0; box-shadow: 0 2px 8px 0 rgba(63,69,81,0.16); margin-top: 1.6em; margin-bottom: 0.9em; overflow: hidden;
+     border-radius: 8px; will-change: transform;">
+      <iframe loading="lazy" style="position: absolute; width: 100%; height: 100%; top: 0; left: 0; border: none; padding: 0;margin: 0;"
+        src="https://www.canva.com/design/DAHeGTeadG0/WLjz6Zglmxc6cSXQeaP1sg/view?embed" allowfullscreen="allowfullscreen" allow="fullscreen">
+      </iframe>
+    </div>
+    <a href="https:&#x2F;&#x2F;www.canva.com&#x2F;design&#x2F;DAHeGTeadG0&#x2F;WLjz6Zglmxc6cSXQeaP1sg&#x2F;view?utm_content=DAHeGTeadG0&amp;utm_campaign=designshare&amp;utm_medium=embeds&amp;utm_source=link" target="_blank" rel="noopener">Eduardo Imma</a> di danilovic-3
+  </main>
+
+  <script>
+    const overlay = document.getElementById("envelopeOverlay");
+    let isOpening = false;
+
+    function openEnvelope() {
+      if (isOpening) return;
+      isOpening = true;
+
+      overlay.classList.add("opening");
+
+      setTimeout(() => {
+        document.body.classList.add("envelope-revealed");
+      }, 550);
+
+      setTimeout(() => {
+        overlay.classList.add("opened");
+      }, 1150);
+    }
+
+    overlay.addEventListener("click", openEnvelope);
+    overlay.addEventListener("keydown", function (event) {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        openEnvelope();
+      }
+    });
+  </script>
+</body>
+</html>
