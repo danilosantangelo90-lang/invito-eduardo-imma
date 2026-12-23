@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Eduardo &amp; Imma</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background: #eae2d5;
+      font-family: Georgia, "Times New Roman", serif;
+      overflow-x: hidden;
+    }
+
+    /* Invito Canva originale (lasciato intatto) */
+    .canva-page {
+      width: 100%;
+      min-height: 100vh;
+      opacity: 0;
+      transform: scale(0.95);
+      filter: blur(5px);
+      transition:
+        opacity 1.15s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 1.25s cubic-bezier(0.22, 1, 0.36, 1),
+        filter 1.05s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    body.envelope-revealed .canva-page {
+      opacity: 1;
+      transform: scale(1);
+      filter: blur(0);
+    }
+
+    /* Schermata iniziale della busta */
+    .envelope-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at center, #f5efe4 0%, #d4c4ad 100%);
+      perspective: 1800px;
+      cursor: pointer;
+      opacity: 1;
+      visibility: visible;
+      transition:
+        opacity 0.95s cubic-bezier(0.22, 1, 0.36, 1),
+        visibility 0.95s ease;
+    }
+
+    .envelope-overlay.fading-out {
+      opacity: 0;
+    }
+
+    .envelope-overlay.opened {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    /* Scena della busta con zoom in verso l'invito */
+    .envelope-stage {
+      position: relative;
+      width: min(92vw, 420px);
+      aspect-ratio: 3 / 4;
+      max-height: 88vh;
+      transform-style: preserve-3d;
+      filter: drop-shadow(0 26px 45px rgba(50, 35, 18, 0.25));
+      transition: transform 1.15s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .envelope-overlay.opening .envelope-stage {
+      transform: scale(1.38) translateZ(140px);
+    }
+
+    .envelope-base {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #dfd2be;
+      transform-style: preserve-3d;
+    }
+
+    /* Corpo della busta */
+    .envelope-body-img {
+      position: absolute;
+      inset: 0;
+      background: url("busta.jpg") center / cover no-repeat;
+      z-index: 2;
+    }
+
+    /* Ombra proiettata sotto il lembo quando si apre */
+    .flap-shadow {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 52%;
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      background: linear-gradient(180deg, rgba(35, 22, 10, 0.45) 0%, rgba(35, 22, 10, 0) 90%);
+      opacity: 0;
+      z-index: 3;
+      pointer-events: none;
+      transition: opacity 0.8s ease;
+    }
+
+    /* Lembo superiore 3D */
+    .top-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 52%;
+      transform-origin: top center;
+      transform-style: preserve-3d;
+      z-index: 4;
+      transition: transform 1.05s cubic-bezier(0.25, 0.85, 0.25, 1);
+      pointer-events: none;
+    }
+
+    .flap-front {
+      position: absolute;
+      inset: 0;
+      background: url("busta.jpg") center top / 100% 192.3% no-repeat;
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      backface-visibility: hidden;
+      filter: drop-shadow(0 4px 8px rgba(40, 25, 10, 0.16));
+    }
+
+    .flap-back {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, #e6d8c3 0%, #cbb79a 100%);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      transform: rotateX(180deg);
+      backface-visibility: hidden;
+      box-shadow: inset 0 -12px 25px rgba(55, 35, 15, 0.15);
+    }
+
+    /* Apertura del lembo al tocco */
+    .envelope-overlay.opening .top-flap {
+      transform: rotateX(-165deg);
+    }
+
+    .envelope-overlay.opening .flap-shadow {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="envelope-overlay" id="envelopeOverlay" role="button" tabindex="0" aria-label="Tocca per aprire l'invito">
+    <div class="envelope-stage">
+      <div class="envelope-base">
+        <div class="envelope-body-img"></div>
+        <div class="flap-shadow"></div>
+
+        <!-- Lembo superiore 3D -->
+        <div class="top-flap">
+          <div class="flap-front"></div>
+          <div class="flap-back"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Il tuo codice Canva originale -->
+  <main class="canva-page">
+    <div style="position: relative; width: 100%; height: 0; padding-top: 800.0000%;
+     padding-bottom: 0; box-shadow: 0 2px 8px 0 rgba(63,69,81,0.16); margin-top: 1.6em; margin-bottom: 0.9em; overflow: hidden;
+     border-radius: 8px; will-change: transform;">
+      <iframe loading="lazy" style="position: absolute; width: 100%; height: 100%; top: 0; left: 0; border: none; padding: 0;margin: 0;"
+        src="https://www.canva.com/design/DAHeGTeadG0/WLjz6Zglmxc6cSXQeaP1sg/view?embed" allowfullscreen="allowfullscreen" allow="fullscreen">
+      </iframe>
+    </div>
+    <a href="https:&#x2F;&#x2F;www.canva.com&#x2F;design&#x2F;DAHeGTeadG0&#x2F;WLjz6Zglmxc6cSXQeaP1sg&#x2F;view?utm_content=DAHeGTeadG0&amp;utm_campaign=designshare&amp;utm_medium=embeds&amp;utm_source=link" target="_blank" rel="noopener">Eduardo Imma</a> di danilovic-3
+  </main>
+
+  <script>
+    const overlay = document.getElementById("envelopeOverlay");
+    let isOpening = false;
+
+    function openEnvelope() {
+      if (isOpening) return;
+      isOpening = true;
+
+      overlay.classList.add("opening");
+
+      setTimeout(() => {
+        overlay.classList.add("fading-out");
+        document.body.classList.add("envelope-revealed");
+      }, 320);
+
+      setTimeout(() => {
+        overlay.classList.add("opened");
+      }, 1250);
+    }
+
+    overlay.addEventListener("click", openEnvelope);
+    overlay.addEventListener("keydown", function (event) {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        openEnvelope();
+      }
+    });
+  </script>
+</body>
+</html>
