@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Eduardo &amp; Imma</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background: #dfd2c0;
+      font-family: Georgia, "Times New Roman", serif;
+      overflow-x: hidden;
+    }
+
+    /* Il tuo progetto Canva - intatto */
+    .canva-page {
+      width: 100%;
+      min-height: 100vh;
+      opacity: 0;
+      transform: scale(0.96);
+      filter: blur(8px);
+      transition:
+        opacity 1.3s cubic-bezier(0.25, 1, 0.5, 1),
+        transform 1.35s cubic-bezier(0.25, 1, 0.5, 1),
+        filter 1.1s cubic-bezier(0.25, 1, 0.5, 1);
+    }
+
+    body.envelope-revealed .canva-page {
+      opacity: 1;
+      transform: scale(1);
+      filter: blur(0);
+    }
+
+    /* Overlay a schermo intero della busta */
+    .envelope-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at center, #eadfce 0%, #c8b79d 100%);
+      perspective: 1600px;
+      cursor: pointer;
+      transition: opacity 1s cubic-bezier(0.25, 1, 0.5, 1), visibility 1s ease;
+    }
+
+    .envelope-overlay.fading-out {
+      opacity: 0;
+    }
+
+    .envelope-overlay.opened {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    /* Contenitore della busta */
+    .envelope-container {
+      position: relative;
+      width: min(92vw, 420px);
+      aspect-ratio: 3 / 4;
+      max-height: 88vh;
+      transform-style: preserve-3d;
+      filter: drop-shadow(0 26px 50px rgba(45, 30, 14, 0.28));
+      transition: transform 1.25s cubic-bezier(0.25, 1, 0.5, 1);
+    }
+
+    /* Zoom in realistico verso l'invito durante l'apertura */
+    .envelope-overlay.opening .envelope-container {
+      transform: scale(1.35) translateZ(120px);
+    }
+
+    /* Busta Chiusa (immagine originale) */
+    .envelope-closed {
+      position: absolute;
+      inset: 0;
+      background: url("REFEAE6004.png") center / cover no-repeat;
+      border-radius: 6px;
+      z-index: 3;
+      transition: opacity 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+    }
+
+    /* Busta in apertura (lembo sollevato che svela l'invito) */
+    .envelope-opening-state {
+      position: absolute;
+      inset: 0;
+      background: url("4xjpgx5dc413.jpg") center / cover no-repeat;
+      border-radius: 6px;
+      z-index: 2;
+      opacity: 0;
+      transition: opacity 0.45s cubic-bezier(0.25, 1, 0.5, 1);
+    }
+
+    /* Scambio delle immagini all'apertura */
+    .envelope-overlay.opening .envelope-closed {
+      opacity: 0;
+    }
+
+    .envelope-overlay.opening .envelope-opening-state {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Overlay interattivo della busta -->
+  <div class="envelope-overlay" id="envelopeOverlay" role="button" tabindex="0" aria-label="Tocca per aprire l'invito">
+    <div class="envelope-container">
+      <!-- Stato 1: Busta Chiusa (REFEAE6004.png) -->
+      <div class="envelope-closed"></div>
+
+      <!-- Stato 2: Lembo aperto / In apertura (4xjpgx5dc413.jpg) -->
+      <div class="envelope-opening-state"></div>
+    </div>
+  </div>
+
+  <!-- Il tuo codice Canva originale, intatto -->
+  <main class="canva-page">
+    <div style="position: relative; width: 100%; height: 0; padding-top: 800.0000%;
+     padding-bottom: 0; box-shadow: 0 2px 8px 0 rgba(63,69,81,0.16); margin-top: 1.6em; margin-bottom: 0.9em; overflow: hidden;
+     border-radius: 8px; will-change: transform;">
+      <iframe loading="lazy" style="position: absolute; width: 100%; height: 100%; top: 0; left: 0; border: none; padding: 0;margin: 0;"
+        src="https://www.canva.com/design/DAHeGTeadG0/WLjz6Zglmxc6cSXQeaP1sg/view?embed" allowfullscreen="allowfullscreen" allow="fullscreen">
+      </iframe>
+    </div>
+    <a href="https:&#x2F;&#x2F;www.canva.com&#x2F;design&#x2F;DAHeGTeadG0&#x2F;WLjz6Zglmxc6cSXQeaP1sg&#x2F;view?utm_content=DAHeGTeadG0&amp;utm_campaign=designshare&amp;utm_medium=embeds&amp;utm_source=link" target="_blank" rel="noopener">Eduardo Imma</a> di danilovic-3
+  </main>
+
+  <script>
+    const overlay = document.getElementById("envelopeOverlay");
+    let isOpening = false;
+
+    function openEnvelope() {
+      if (isOpening) return;
+      isOpening = true;
+
+      // Fase 1: Scatto apertura lembo e inizio zoom
+      overlay.classList.add("opening");
+
+      // Fase 2: Transizione verso l'invito Canva con dissolvenza morbida
+      setTimeout(() => {
+        overlay.classList.add("fading-out");
+        document.body.classList.add("envelope-revealed");
+      }, 550);
+
+      // Fase 3: Rimozione definitiva dell'overlay
+      setTimeout(() => {
+        overlay.classList.add("opened");
+      }, 1450);
+    }
+
+    overlay.addEventListener("click", openEnvelope);
+    overlay.addEventListener("keydown", function (event) {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        openEnvelope();
+      }
+    });
+  </script>
+</body>
+</html>
