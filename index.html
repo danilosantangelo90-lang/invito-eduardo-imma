@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Eduardo &amp; Imma</title>
+<style>
+html,body{margin:0;background:#2b2119;overflow-x:hidden}
+body.open{background:#fefdf8}
+#p{
+  position:relative;
+  max-width:480px;
+  margin:0 auto;
+  opacity:0;
+  transform:scale(.985);
+  filter:blur(4px);
+  transition:opacity .75s ease-out,transform .85s ease-out,filter .75s ease-out;
+}
+body.open #p{
+  opacity:1;
+  transform:scale(1);
+  filter:blur(0);
+}
+#o{
+  position:fixed;
+  inset:0;
+  background:#2b2119;
+  transition:opacity .75s ease-in-out,background .65s ease-in-out;
+  z-index:2;
+  cursor:pointer;
+}
+#v{
+  position:absolute;
+  left:50%;
+  transform:translateX(-50%);
+  width:min(100vw,480px,70.8vh);
+  top:calc(50% - min(50vw,240px,35.4vh)*1.411);
+  transition:top .9s ease-in-out,width .9s ease-in-out;
+  z-index:1;
+}
+#o.fine{background:#fefdf8}
+#o.fine #v{top:0;width:min(100vw,480px)}
+
+/* Cartoncino ad alta definizione che emerge durante l'apertura */
+#cartoncino{
+  position:absolute;
+  left:50%;
+  top:50%;
+  width:min(76vw,365px,54vh);
+  aspect-ratio:3/4;
+  transform:translate(-50%,18%) scale(.92);
+  opacity:0;
+  z-index:2;
+  pointer-events:none;
+  border-radius:6px;
+  overflow:hidden;
+  background:#fefdf8;
+  box-shadow:0 10px 28px rgba(0,0,0,.28);
+  transition:transform 1.4s cubic-bezier(.22,1,.36,1),opacity .6s ease-out;
+}
+#cartoncino img{
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:top center;
+}
+#o.avviato #cartoncino{
+  opacity:1;
+  transform:translate(-50%,-46%) scale(1);
+}
+#o.fine #cartoncino{
+  opacity:0;
+  transform:translate(-50%,-50%) scale(1.06);
+}
+</style>
+</head>
+<body>
+<main id="p">
+  <div style="position: relative; width: 100%; height: 0; padding-top: 800.0000%;
+   padding-bottom: 0; box-shadow: 0 2px 8px 0 rgba(63,69,81,0.16); margin-top: 0; margin-bottom: 0.9em; overflow: hidden;
+   border-radius: 8px; will-change: transform;">
+    <iframe loading="lazy" style="position: absolute; width: 100%; height: 100%; top: 0; left: 0; border: none; padding: 0;margin: 0;"
+      src="https://www.canva.com/design/DAHeGTeadG0/WLjz6Zglmxc6cSXQeaP1sg/view?embed" allowfullscreen="allowfullscreen" allow="fullscreen">
+    </iframe>
+  </div>
+  <a href="https:&#x2F;&#x2F;www.canva.com&#x2F;design&#x2F;DAHeGTeadG0&#x2F;WLjz6Zglmxc6cSXQeaP1sg&#x2F;view?utm_content=DAHeGTeadG0&amp;utm_campaign=designshare&amp;utm_medium=embeds&amp;utm_source=link" target="_blank" rel="noopener">Eduardo Imma</a> di danilovic-3
+</main>
+
+<div id="o" role="button" tabindex="0" aria-label="Apri l’invito">
+  <video id="v" src="apertura_busta.mp4" poster="copertina.jpg" muted playsinline preload="auto"></video>
+  <div id="cartoncino" aria-hidden="true">
+    <img src="Eduardo Imma.png" alt="">
+  </div>
+</div>
+
+<script>
+var o = document.getElementById("o"), v = document.getElementById("v");
+document.body.style.overflow = "hidden";
+var avviato = false, chiuso = false;
+
+function mostra(){
+  if (chiuso) return;
+  chiuso = true;
+  document.body.classList.add("open");
+  document.body.style.overflow = "";
+  o.style.opacity = 0;
+  o.style.pointerEvents = "none";
+  setTimeout(function(){ if (o && o.parentNode) o.remove(); }, 800);
+}
+
+function avviaApertura(){
+  if (avviato) return;
+  avviato = true;
+  o.classList.add("avviato");
+  var p = v.play();
+  if (p) p.catch(mostra);
+}
+
+o.addEventListener("click", avviaApertura);
+o.addEventListener("keydown", function(e){
+  if (e.key === "Enter" || e.key === " "){
+    e.preventDefault();
+    avviaApertura();
+  }
+});
+
+v.ontimeupdate = function(){
+  if (v.currentTime > 5.4 && !o.classList.contains("fine")) o.classList.add("fine");
+};
+v.onended = mostra;
+v.onerror = mostra;
+</script>
+</body>
+</html>
