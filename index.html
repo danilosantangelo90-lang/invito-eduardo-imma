@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Eduardo &amp; Imma</title>
+<style>
+html,body{margin:0;background:#2b2119;overflow-x:hidden}
+body.open{background:#fefdf8}
+#p{
+  position:relative;
+  max-width:480px;
+  margin:0 auto;
+  opacity:0;
+  transform:scale(.985);
+  filter:blur(4px);
+  transition:opacity .75s ease-out,transform .85s ease-out,filter .75s ease-out;
+}
+body.open #p{
+  opacity:1;
+  transform:scale(1);
+  filter:blur(0);
+}
+#o{
+  position:fixed;
+  inset:0;
+  background:#2b2119;
+  transition:opacity .75s ease-in-out,background .65s ease-in-out;
+  z-index:2;
+}
+#v{
+  position:absolute;
+  left:50%;
+  transform:translateX(-50%);
+  width:min(100vw,480px,70.8vh);
+  top:calc(50% - min(50vw,240px,35.4vh)*1.411);
+  transition:top .9s ease-in-out,width .9s ease-in-out;
+}
+#o.fine{background:#fefdf8}
+#o.fine #v{top:0;width:min(100vw,480px)}
+#b{position:absolute;inset:0;width:100%;border:0;background:transparent;cursor:pointer}
+span{
+  position:absolute;
+  left:50%;
+  bottom:calc(8% + env(safe-area-inset-bottom));
+  transform:translateX(-50%);
+  white-space:nowrap;
+  padding:12px 24px;
+  border-radius:30px;
+  background:#f8eede;
+  color:#4a3520;
+  font:18px Georgia,serif;
+  box-shadow:0 3px 12px #0006;
+}
+</style>
+</head>
+<body>
+<main id="p">
+  <div style="position: relative; width: 100%; height: 0; padding-top: 800.0000%;
+   padding-bottom: 0; box-shadow: 0 2px 8px 0 rgba(63,69,81,0.16); margin-top: 0; margin-bottom: 0.9em; overflow: hidden;
+   border-radius: 8px; will-change: transform;">
+    <iframe loading="lazy" style="position: absolute; width: 100%; height: 100%; top: 0; left: 0; border: none; padding: 0;margin: 0;"
+      src="https://www.canva.com/design/DAHeGTeadG0/WLjz6Zglmxc6cSXQeaP1sg/view?embed" allowfullscreen="allowfullscreen" allow="fullscreen">
+    </iframe>
+  </div>
+  <a href="https:&#x2F;&#x2F;www.canva.com&#x2F;design&#x2F;DAHeGTeadG0&#x2F;WLjz6Zglmxc6cSXQeaP1sg&#x2F;view?utm_content=DAHeGTeadG0&amp;utm_campaign=designshare&amp;utm_medium=embeds&amp;utm_source=link" target="_blank" rel="noopener">Eduardo Imma</a> di danilovic-3
+</main>
+
+<div id="o">
+  <video id="v" src="apertura_busta.mp4" poster="copertina.jpg" muted playsinline preload="auto"></video>
+  <button id="b" aria-label="Apri l’invito"><span>Tocca per aprire</span></button>
+</div>
+
+<script>
+var o = document.getElementById("o"), v = document.getElementById("v"), b = document.getElementById("b");
+document.body.style.overflow = "hidden";
+var chiuso = false;
+function mostra(){
+  if (chiuso) return;
+  chiuso = true;
+  document.body.classList.add("open");
+  document.body.style.overflow = "";
+  o.style.opacity = 0;
+  o.style.pointerEvents = "none";
+  setTimeout(function(){ if (o && o.parentNode) o.remove(); }, 800);
+}
+b.onclick = function(){
+  b.hidden = true;
+  var p = v.play();
+  if (p) p.catch(mostra);
+};
+v.ontimeupdate = function(){
+  if (v.currentTime > 5.4 && !o.classList.contains("fine")) o.classList.add("fine");
+};
+v.onended = mostra;
+v.onerror = mostra;
+</script>
+</body>
+</html>
